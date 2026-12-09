@@ -1,0 +1,47 @@
+{
+  "name": "bazaario-marketplace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-vendor marketplace with a microservices backend and a React storefront, vendor and admin console.",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*",
+    "web"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @market/shared",
+    "build:services": "npm run build -w @market/auth-service -w @market/vendors-service -w @market/catalog-service -w @market/orders-service -w @market/gateway -w @market/standalone",
+    "build:web": "npm run build -w web",
+    "build": "npm run build:shared && npm run build:services && npm run build:web",
+    "dev:services": "concurrently -k -n auth,vendors,catalog,orders,gateway -c blue,green,magenta,yellow,cyan \"npm run dev -w @market/auth-service\" \"npm run dev -w @market/vendors-service\" \"npm run dev -w @market/catalog-service\" \"npm run dev -w @market/orders-service\" \"npm run dev -w @market/gateway\"",
+    "dev:web": "npm run dev -w web",
+    "dev": "concurrently -k -n services,web -c gray,white \"npm run dev:services\" \"npm run dev:web\"",
+    "start": "node apps/standalone/dist/index.js",
+    "seed": "tsx scripts/seed.ts",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "typecheck": "tsc -b tsconfig.build.json --pretty"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "http-proxy-middleware": "^3.0.3",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

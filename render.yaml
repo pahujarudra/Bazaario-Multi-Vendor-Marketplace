@@ -1,0 +1,48 @@
+# Render blueprint: one Docker web service plus a managed Postgres database.
+# Create a Blueprint from this file in the Render dashboard, or apply it with
+# the Render CLI. See "Hosted deployment" in README.md.
+databases:
+  - name: bazaario-db
+    databaseName: bazaario
+    user: bazaario
+    plan: free
+
+services:
+  - type: web
+    name: bazaario
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bazaario-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INTERNAL_API_KEY
+        generateValue: true
+      # A real shop starts empty: no demo accounts or products.
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGIN
+        value: "*"
+      # Turn on real online payments by adding your Razorpay keys in the dashboard.
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: CURRENCY
+        value: INR
+      - key: APP_URL
+        sync: false

@@ -1,0 +1,30 @@
+name: Keep alive
+
+# A free Render web service sleeps after 15 idle minutes and then takes about a
+# minute to wake. This ping every 10 minutes keeps it awake inside the free
+# 750 instance hours a month. Nothing runs when APP_URL is not set.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping the live app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request the health endpoint
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "::notice::APP_URL is not set. Add it as a repository variable to keep the app awake."
+            exit 0
+          fi
+          curl -fsS --max-time 120 "$APP_URL/api/health"
+          echo "awake: $APP_URL"
